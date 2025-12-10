@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Futures MM Calculator</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #0d0f12;
+        color: #fff;
+        padding: 20px;
+    }
+    .card {
+        background: #1a1d23;
+        padding: 20px;
+        border-radius: 12px;
+        max-width: 420px;
+        margin: auto;
+        box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    }
+    input {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 8px;
+        border: none;
+        background: #2a2f37;
+        color: #fff;
+    }
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border: none;
+        background: #4CAF50;
+        color: white;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    .result-box {
+        margin-top: 15px;
+        padding: 10px;
+        background: #222831;
+        border-radius: 8px;
+    }
+    h2 { text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Futures MM Calculator</h2>
+
+    <label>Modal (USDT):</label>
+    <input type="number" id="modal" value="125">
+
+    <label>Risk per Trade (%):</label>
+    <input type="number" id="risk" value="1">
+
+    <label>Stop Loss (%):</label>
+    <input type="number" id="sl" value="3">
+
+    <label>Leverage:</label>
+    <input type="number" id="lev" value="20">
+
+    <button onclick="hitung()">Hitung MM</button>
+
+    <div class="result-box" id="hasil"></div>
+</div>
+
+<script>
+function hitung() {
+    let modal = parseFloat(document.getElementById("modal").value);
+    let riskP = parseFloat(document.getElementById("risk").value) / 100;
+    let slP = parseFloat(document.getElementById("sl").value) / 100;
+    let lev = parseFloat(document.getElementById("lev").value);
+
+    let riskUSD = modal * riskP;  // risk dalam USDT
+    let positionSize = riskUSD / slP;  // rumus utama
+    let margin = positionSize / lev;
+
+    let warning = "";
+    if (lev > 50) warning = "<br><br><b style='color:orange'>⚠ Leverage tinggi → liquidation dekat!</b>";
+
+    document.getElementById("hasil").innerHTML = `
+        <b>📌 HASIL PERHITUNGAN:</b><br><br>
+        🔹 Risk per Trade: <b>${riskUSD.toFixed(2)} USDT</b><br>
+        🔹 Position Size: <b>${positionSize.toFixed(2)} USDT</b><br>
+        🔹 Margin Dipakai: <b>${margin.toFixed(2)} USDT</b><br>
+        🔹 Leverage: <b>${lev}x</b><br>
+        🔹 Stop Loss: <b>${(slP * 100)}%</b>
+        ${warning}
+    `;
+}
+</script>
+
+</body>
+</html>
